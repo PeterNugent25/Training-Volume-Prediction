@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HKC Rugby — Session Load Planner</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#fff;--bg2:#f7f7f5;--bg3:#f0efe9;
+  --text:#1a1a1a;--text2:#666;--text3:#999;
+  --border:rgba(0,0,0,0.12);--border2:rgba(0,0,0,0.22);
+  --radius:8px;--radius-lg:12px;
+  --fc:#185FA5;--bc:#0F6E56;--hf:#3B6D11;--hb:#854F0B;
+  --p90d:#7B3FB0;--p90h:#B03F5A;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#1c1c1e;--bg2:#2c2c2e;--bg3:#3a3a3c;
+    --text:#f5f5f5;--text2:#aeaeb2;--text3:#636366;
+    --border:rgba(255,255,255,0.12);--border2:rgba(255,255,255,0.22);
+  }
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg3);color:var(--text);font-size:14px;padding:0;min-height:100vh}
+.page{max-width:1100px;margin:0 auto;padding:1.5rem 1.25rem 3rem}
+.hdr{display:flex;align-items:center;gap:14px;padding-bottom:1.25rem;border-bottom:0.5px solid var(--border);margin-bottom:1.25rem}
+.logo-c{width:52px;height:52px;border-radius:50%;border:0.5px solid var(--border);overflow:hidden;flex-shrink:0;background:var(--bg2);display:flex;align-items:center;justify-content:center}
+.logo-c img{width:100%;height:100%;object-fit:contain}
+.hdr-text h1{font-size:20px;font-weight:500;color:var(--text)}
+.hdr-text p{font-size:12px;color:var(--text2);margin-top:3px}
+.hdr-right{margin-left:auto;font-size:11px;color:var(--text3);text-align:right}
+.sinfo{display:flex;gap:8px;margin-bottom:1rem;flex-wrap:wrap}
+.sinfo input,.sinfo select{padding:6px 10px;font-size:13px;border:0.5px solid var(--border2);border-radius:var(--radius);background:var(--bg);color:var(--text);outline:none}
+.sinfo input:focus,.sinfo select:focus{border-color:var(--fc)}
+.strip{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.25rem}
+@media(max-width:700px){.strip{grid-template-columns:1fr 1fr}}
+.sc{background:var(--bg2);border-radius:var(--radius);padding:.8rem 1rem}
+.sc-l{font-size:10px;color:var(--text2);margin-bottom:6px;display:flex;align-items:center;gap:4px}
+.sc-row{display:flex;align-items:flex-start;gap:10px}
+.sc-block{display:flex;flex-direction:column;gap:1px;min-width:0}
+.sc-label{font-size:9px;color:var(--text3)}
+.sc-val{font-size:15px;font-weight:500;line-height:1.2;white-space:nowrap}
+.sc-sub{font-size:10px;color:var(--text2)}
+.sc-divider{width:0.5px;background:var(--border);align-self:stretch;flex-shrink:0}
+.gleg{display:flex;gap:12px;font-size:10px;color:var(--text2);margin-bottom:.75rem;flex-wrap:wrap}
+.gleg span{display:flex;align-items:center;gap:4px}
+.ldot{width:9px;height:9px;border-radius:2px;flex-shrink:0}
+.tbl-wrap{border:0.5px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;overflow-x:auto;background:var(--bg)}
+table{width:100%;border-collapse:collapse;font-size:12px;min-width:860px}
+thead tr{background:var(--bg2)}
+th{padding:9px 10px;text-align:left;font-weight:500;font-size:10px;color:var(--text2);border-bottom:0.5px solid var(--border);white-space:nowrap;user-select:none}
+th:nth-child(1){width:24px}
+th:nth-child(2){width:58px}
+th:nth-child(3){min-width:160px}
+th:nth-child(n+4){width:90px;text-align:right}
+th:last-child{width:32px}
+td{padding:7px 10px;border-bottom:0.5px solid var(--border);vertical-align:middle;color:var(--text)}
+td:nth-child(n+4){text-align:right;font-variant-numeric:tabular-nums}
+td:last-child{text-align:center}
+tr:last-child td{border-bottom:none}
+tr.dr-row:hover{background:var(--bg2)}
+tr.total-row td{font-weight:500;background:var(--bg2);border-top:1px solid var(--border2)}
+tr.drag-over-top td{border-top:2px solid var(--fc)}
+tr.drag-over-bot td{border-bottom:2px solid var(--fc)}
+tr.dragging{opacity:.3}
+.pill{display:inline-block;padding:1px 6px;border-radius:20px;font-size:9px;font-weight:500;vertical-align:middle}
+.pf{background:#E6F1FB;color:#185FA5}.pb{background:#E1F5EE;color:#0F6E56}.pp{background:#F3EAF9;color:#7B3FB0}
+.dn{font-size:12px;color:var(--text);line-height:1.3}
+.ibar{display:inline-block;width:28px;height:3px;border-radius:2px;vertical-align:middle;margin-left:3px}
+.dur-inp{width:42px;padding:2px 4px;font-size:11px;border:0.5px solid var(--border2);border-radius:var(--radius);background:var(--bg);color:var(--text);text-align:center;outline:none}
+.dur-inp:focus{border-color:var(--fc)}
+.dur-unit{font-size:10px;color:var(--text2)}
+.fc{color:var(--fc)}.bc{color:var(--bc)}.hf{color:var(--hf)}.hb{color:var(--hb)}.p90d{color:var(--p90d)}.p90h{color:var(--p90h)}
+.ar{display:flex;gap:8px;margin-top:1rem;align-items:center;flex-wrap:wrap}
+.ar input{padding:6px 10px;font-size:13px;border:0.5px solid var(--border2);border-radius:var(--radius);background:var(--bg);color:var(--text);outline:none}
+.ar input:focus{border-color:var(--fc)}
+.ar input[type=number]{width:68px}
+.btn{padding:6px 14px;border:0.5px solid var(--border2);border-radius:var(--radius);background:var(--bg);color:var(--text);font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.btn:hover{background:var(--bg2)}
+.btn-primary{background:var(--fc);color:#fff;border-color:var(--fc)}
+.btn-primary:hover{opacity:.9}
+.btn-danger{color:#c0392b}
+.sw{position:relative;flex:1;min-width:180px}
+.sw input{width:100%;padding-left:28px}
+.si{position:absolute;left:9px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--text2);pointer-events:none}
+#dd{position:absolute;top:calc(100% + 4px);left:0;right:0;background:var(--bg);border:0.5px solid var(--border2);border-radius:var(--radius);max-height:220px;overflow-y:auto;z-index:99;display:none;box-shadow:0 4px 16px rgba(0,0,0,0.12)}
+#dd.open{display:block}
+.di{padding:7px 10px;cursor:pointer;font-size:12px;color:var(--text);display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:0.5px solid var(--border)}
+.di:last-child{border-bottom:none}
+.di:hover{background:var(--bg2)}
+.dm{font-size:10px;color:var(--text2);white-space:nowrap;flex-shrink:0}
+.nr{padding:2.5rem;text-align:center;color:var(--text2);font-size:13px}
+.note{font-size:11px;color:var(--text2);margin-top:.75rem;padding:8px 12px;background:var(--bg2);border-radius:var(--radius);line-height:1.5}
+.xbtn{padding:2px 7px;font-size:11px;border:0.5px solid var(--border);border-radius:var(--radius);background:transparent;color:#c0392b;cursor:pointer}
+.xbtn:hover{background:#fdf0f0}
+.loading{padding:2rem;text-align:center;color:var(--text2)}
+.error-banner{background:#fdf0f0;border:0.5px solid #f5c6c6;border-radius:var(--radius);padding:10px 14px;margin-bottom:1rem;font-size:12px;color:#c0392b;display:none}
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="hdr">
+  <div class="logo-c">
+    <img src="https://upload.wikimedia.org/wikipedia/en/thumb/1/18/Hong_Kong_Rugby_Union_logo.svg/200px-Hong_Kong_Rugby_Union_logo.svg.png" alt="Hong Kong China Rugby" onerror="this.style.display='none'">
+  </div>
+  <div class="hdr-text">
+    <h1>Session load planner</h1>
+    <p>Hong Kong China Rugby — predict total distance &amp; HMLD for forwards and backs</p>
+  </div>
+  <div class="hdr-right" id="db-info">Loading drill database...</div>
+</div>
+
+<div id="error-banner" class="error-banner"></div>
+
+<div class="sinfo">
+  <input type="text" id="sTitle" placeholder="Session title..." style="flex:1;min-width:180px">
+  <input type="date" id="sDate">
+  <select id="sPhase">
+    <option value="">Phase...</option>
+    <option>Pre-season</option><option>In-season</option><option>World Cup Prep</option><option>Taper</option>
+  </select>
+</div>
+
+<div class="strip">
+  <div class="sc">
+    <div class="sc-l"><i class="ti ti-clock" aria-hidden="true"></i> Total time</div>
+    <div class="sc-val" id="s-time" style="font-size:22px">0 min</div>
+    <div class="sc-sub" id="s-drills">0 drills</div>
+  </div>
+  <div class="sc">
+    <div class="sc-l"><span class="pill pf">FWD</span>&nbsp;Forwards</div>
+    <div class="sc-row">
+      <div class="sc-block"><span class="sc-label">Distance</span><span class="sc-val fc" id="s-fd">0 m</span><span class="sc-sub fc" id="s-fdpm">— m/min</span></div>
+      <div class="sc-divider"></div>
+      <div class="sc-block"><span class="sc-label">HMLD</span><span class="sc-val hf" id="s-fh">0 m</span><span class="sc-sub hf" id="s-fhpm">— m/min</span></div>
+    </div>
+  </div>
+  <div class="sc">
+    <div class="sc-l"><span class="pill pb">BCK</span>&nbsp;Backs (mean)</div>
+    <div class="sc-row">
+      <div class="sc-block"><span class="sc-label">Distance</span><span class="sc-val bc" id="s-bd">0 m</span><span class="sc-sub bc" id="s-bdpm">— m/min</span></div>
+      <div class="sc-divider"></div>
+      <div class="sc-block"><span class="sc-label">HMLD</span><span class="sc-val hb" id="s-bh">0 m</span><span class="sc-sub hb" id="s-bhpm">— m/min</span></div>
+    </div>
+  </div>
+  <div class="sc">
+    <div class="sc-l"><span class="pill pp">TOP 10%</span>&nbsp;Backs top 10%</div>
+    <div class="sc-row">
+      <div class="sc-block"><span class="sc-label">Distance</span><span class="sc-val p90d" id="s-p90d">0 m</span><span class="sc-sub p90d" id="s-p90dpm">— m/min</span></div>
+      <div class="sc-divider"></div>
+      <div class="sc-block"><span class="sc-label">HMLD</span><span class="sc-val p90h" id="s-p90h">0 m</span><span class="sc-sub p90h" id="s-p90hpm">— m/min</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="gleg">
+  <span><span class="ldot" style="background:#185FA5"></span>Fwd dist</span>
+  <span><span class="ldot" style="background:#3B6D11"></span>Fwd HMLD</span>
+  <span><span class="ldot" style="background:#0F6E56"></span>Back dist</span>
+  <span><span class="ldot" style="background:#854F0B"></span>Back HMLD</span>
+  <span><span class="ldot" style="background:#7B3FB0"></span>Back dist top 10%</span>
+  <span><span class="ldot" style="background:#B03F5A"></span>Back HMLD top 10%</span>
+  <span style="margin-left:auto;color:#999" id="data-date"></span>
+</div>
+
+<div class="tbl-wrap">
+<table>
+  <thead>
+    <tr>
+      <th></th>
+      <th>Time</th>
+      <th>Drill</th>
+      <th>Fwd dist (m) <span class="pill pf">FWD</span></th>
+      <th>Fwd HMLD (m) <span class="pill pf">FWD</span></th>
+      <th>Back dist (m) <span class="pill pb">BCK</span></th>
+      <th>Back HMLD (m) <span class="pill pb">BCK</span></th>
+      <th>Back dist p90 <span class="pill pp">TOP 10%</span></th>
+      <th>Back HMLD p90 <span class="pill pp">TOP 10%</span></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody id="pb"><tr><td colspan="10" class="loading"><i class="ti ti-loader"></i> Loading drill database...</td></tr></tbody>
+  <tfoot id="pf"></tfoot>
+</table>
+</div>
+
+<div class="ar">
+  <div class="sw">
+    <i class="ti ti-search si" aria-hidden="true"></i>
+    <input type="text" id="ds" placeholder="Loading drills..." autocomplete="off" disabled>
+    <div id="dd"></div>
+  </div>
+  <input type="number" id="dur" min="1" max="240" value="10" step="1" title="Duration in minutes">
+  <span style="font-size:11px;color:var(--text2)">min</span>
+  <button class="btn btn-primary" id="addBtn" disabled><i class="ti ti-plus"></i> Add drill</button>
+  <button class="btn btn-danger" id="clrBtn" style="margin-left:auto"><i class="ti ti-trash"></i> Clear all</button>
+</div>
+
+<div class="note">
+  <strong>Columns:</strong> Fwd dist · Fwd HMLD · Back dist (mean) · Back HMLD (mean) · Back dist top 10% · Back HMLD top 10% &nbsp;·&nbsp;
+  <strong>Drag</strong> <i class="ti ti-grip-vertical"></i> to reorder · <strong>Click duration</strong> to edit &nbsp;·&nbsp;
+  IQR-cleaned GPS benchmarks · Fallback: Fwd 63.5 m/min / 9.5 HMLD·min⁻¹ · Back 67.7 / 12.2 · p90 129.8 / 34.1
+</div>
+
+</div>
+
+<script>
+const FB={fd:63.48,fh:9.52,bd:67.71,bh:12.19,p90d:129.82,p90h:34.12};
+let D=[],dmap={},rows=[];
+
+async function loadDrills(){
+  try{
+    const r=await fetch('./drills.json');
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    D=await r.json();
+    buildMap();
+    ready();
+  }catch(e){
+    showError('Could not load drills.json — make sure it is in the same folder as index.html. ('+e.message+')');
+    D=[];buildMap();ready();
+  }
+}
+
+function showError(msg){
+  const b=document.getElementById('error-banner');
+  b.textContent=msg;b.style.display='block';
+}
+
+function buildMap(){
+  dmap={};
+  D.forEach(d=>{dmap[d.n.toLowerCase().trim()]=d;});
+}
+
+function ready(){
+  const count=D.length;
+  document.getElementById('db-info').textContent=count+' drills loaded';
+  document.getElementById('ds').placeholder='Search all '+count+' drills...';
+  document.getElementById('ds').disabled=false;
+  document.getElementById('addBtn').disabled=false;
+  if(!rows.length) document.getElementById('pb').innerHTML='<tr><td colspan="10" class="nr"><i class="ti ti-plus-circle"></i> Add your first drill below</td></tr>';
+}
+
+function lookup(name){
+  const k=name.toLowerCase().trim();
+  if(dmap[k]) return dmap[k];
+  let best=null,bs=0;
+  D.forEach(d=>{
+    const dn=d.n.toLowerCase();
+    if(dn.includes(k)||(k.length>3&&k.includes(dn.substring(0,5)))){
+      const s=dn===k?100:(dn.startsWith(k)?80:(dn.includes(k)?60:40));
+      if(s>bs){best=d;bs=s;}
+    }
+  });
+  return best;
+}
+
+function iColor(v){return v<50?'#9FE1CB':v<80?'#378ADD':v<120?'#EF9F27':'#E24B4A';}
+function rowStart(i){let t=0;for(let j=0;j<i;j++)t+=rows[j].dur;return t;}
+function fmtT(m){const h=Math.floor(m/60),mn=m%60;return h>0?h+'h '+mn.toString().padStart(2,'0')+'m':mn+'m';}
+function fmt(v){return Math.round(v).toLocaleString();}
+
+function render(){
+  const body=document.getElementById('pb');
+  if(!rows.length){
+    body.innerHTML='<tr><td colspan="10" class="nr"><i class="ti ti-plus-circle"></i> Add your first drill below</td></tr>';
+    updateSummary();return;
+  }
+  body.innerHTML=rows.map((r,i)=>{
+    const st=rowStart(i),h=Math.floor(st/60),m=st%60;
+    const ts=h.toString().padStart(2,'0')+':'+m.toString().padStart(2,'0');
+    const fd=r.fd*r.dur,fh=r.fh*r.dur,bd=r.bd*r.dur,bh=r.bh*r.dur,p90d=r.p90d*r.dur,p90h=r.p90h*r.dur;
+    return '<tr class="dr-row" draggable="true" data-idx="'+i+'">'
+      +'<td style="padding:3px 6px;cursor:grab"><i class="ti ti-grip-vertical" style="font-size:13px;color:var(--text2)"></i></td>'
+      +'<td><span style="font-size:10px;color:var(--text2)">'+ts+'</span></td>'
+      +'<td><div class="dn">'+r.name+'<span class="ibar" style="background:'+iColor(r.bd)+'"></span></div>'
+      +'<div style="display:flex;align-items:center;gap:3px;margin-top:2px">'
+      +'<input class="dur-inp" type="number" min="1" max="240" value="'+r.dur+'" data-idx="'+i+'">'
+      +'<span class="dur-unit">min</span></div></td>'
+      +'<td class="fc">'+fmt(fd)+'</td>'
+      +'<td class="hf">'+fmt(fh)+'</td>'
+      +'<td class="bc">'+fmt(bd)+'</td>'
+      +'<td class="hb">'+fmt(bh)+'</td>'
+      +'<td class="p90d">'+fmt(p90d)+'</td>'
+      +'<td class="p90h">'+fmt(p90h)+'</td>'
+      +'<td><button class="xbtn" onclick="rm('+i+')" aria-label="Remove '+r.name+'"><i class="ti ti-x"></i></button></td>'
+      +'</tr>';
+  }).join('');
+
+  const tfd=rows.reduce((a,r)=>a+r.fd*r.dur,0);
+  const tfh=rows.reduce((a,r)=>a+r.fh*r.dur,0);
+  const tbd=rows.reduce((a,r)=>a+r.bd*r.dur,0);
+  const tbh=rows.reduce((a,r)=>a+r.bh*r.dur,0);
+  const tp90d=rows.reduce((a,r)=>a+r.p90d*r.dur,0);
+  const tp90h=rows.reduce((a,r)=>a+r.p90h*r.dur,0);
+  const tm=rows.reduce((a,r)=>a+r.dur,0);
+  document.getElementById('pf').innerHTML='<tr class="total-row">'
+    +'<td colspan="3" style="font-size:10px;color:var(--text2)">Session totals · '+fmtT(tm)+'</td>'
+    +'<td class="fc">'+fmt(tfd)+' m</td>'
+    +'<td class="hf">'+fmt(tfh)+' m</td>'
+    +'<td class="bc">'+fmt(tbd)+' m</td>'
+    +'<td class="hb">'+fmt(tbh)+' m</td>'
+    +'<td class="p90d">'+fmt(tp90d)+' m</td>'
+    +'<td class="p90h">'+fmt(tp90h)+' m</td>'
+    +'<td></td></tr>';
+
+  bindDurInputs();
+  bindDrag();
+  updateSummary();
+}
+
+function bindDurInputs(){
+  document.querySelectorAll('.dur-inp').forEach(inp=>{
+    inp.addEventListener('change',()=>{
+      const idx=parseInt(inp.dataset.idx);
+      rows[idx].dur=Math.max(1,parseInt(inp.value)||1);
+      render();
+    });
+    inp.addEventListener('keydown',e=>{if(e.key==='Enter')inp.blur();});
+    inp.addEventListener('click',e=>e.stopPropagation());
+  });
+}
+
+let dragSrc=null;
+function bindDrag(){
+  document.querySelectorAll('tr.dr-row').forEach(tr=>{
+    tr.addEventListener('dragstart',e=>{dragSrc=parseInt(tr.dataset.idx);tr.classList.add('dragging');e.dataTransfer.effectAllowed='move';});
+    tr.addEventListener('dragend',()=>{tr.classList.remove('dragging');document.querySelectorAll('.drag-over-top,.drag-over-bot').forEach(el=>el.classList.remove('drag-over-top','drag-over-bot'));dragSrc=null;});
+    tr.addEventListener('dragover',e=>{e.preventDefault();document.querySelectorAll('.drag-over-top,.drag-over-bot').forEach(el=>el.classList.remove('drag-over-top','drag-over-bot'));const rect=tr.getBoundingClientRect();e.clientY<rect.top+rect.height/2?tr.classList.add('drag-over-top'):tr.classList.add('drag-over-bot');});
+    tr.addEventListener('dragleave',()=>tr.classList.remove('drag-over-top','drag-over-bot'));
+    tr.addEventListener('drop',e=>{
+      e.preventDefault();
+      const target=parseInt(tr.dataset.idx);
+      if(dragSrc===null||dragSrc===target)return;
+      const rect=tr.getBoundingClientRect();
+      const after=e.clientY>=rect.top+rect.height/2;
+      const moved=rows.splice(dragSrc,1)[0];
+      let ni=target>dragSrc?target-1:target;
+      if(after)ni++;
+      ni=Math.max(0,Math.min(ni,rows.length));
+      rows.splice(ni,0,moved);
+      render();
+    });
+  });
+}
+
+window.rm=function(i){rows.splice(i,1);render();};
+
+function updateSummary(){
+  const tfd=rows.reduce((a,r)=>a+r.fd*r.dur,0);
+  const tfh=rows.reduce((a,r)=>a+r.fh*r.dur,0);
+  const tbd=rows.reduce((a,r)=>a+r.bd*r.dur,0);
+  const tbh=rows.reduce((a,r)=>a+r.bh*r.dur,0);
+  const tp90d=rows.reduce((a,r)=>a+r.p90d*r.dur,0);
+  const tp90h=rows.reduce((a,r)=>a+r.p90h*r.dur,0);
+  const tm=rows.reduce((a,r)=>a+r.dur,0);
+  const afd=tm?tfd/tm:0,afh=tm?tfh/tm:0,abd=tm?tbd/tm:0,abh=tm?tbh/tm:0,ap90d=tm?tp90d/tm:0,ap90h=tm?tp90h/tm:0;
+  document.getElementById('s-time').textContent=fmtT(tm);
+  document.getElementById('s-drills').textContent=rows.length+(rows.length===1?' drill':' drills');
+  document.getElementById('s-fd').textContent=fmt(tfd)+' m';
+  document.getElementById('s-fdpm').textContent=afd.toFixed(1)+' m/min avg';
+  document.getElementById('s-fh').textContent=fmt(tfh)+' m';
+  document.getElementById('s-fhpm').textContent=afh.toFixed(1)+' m/min avg';
+  document.getElementById('s-bd').textContent=fmt(tbd)+' m';
+  document.getElementById('s-bdpm').textContent=abd.toFixed(1)+' m/min avg';
+  document.getElementById('s-bh').textContent=fmt(tbh)+' m';
+  document.getElementById('s-bhpm').textContent=abh.toFixed(1)+' m/min avg';
+  document.getElementById('s-p90d').textContent=fmt(tp90d)+' m';
+  document.getElementById('s-p90dpm').textContent=ap90d.toFixed(1)+' m/min avg';
+  document.getElementById('s-p90h').textContent=fmt(tp90h)+' m';
+  document.getElementById('s-p90hpm').textContent=ap90h.toFixed(1)+' m/min avg';
+}
+
+const srch=document.getElementById('ds'),durEl=document.getElementById('dur'),ddEl=document.getElementById('dd');
+
+srch.addEventListener('input',()=>{
+  const q=srch.value.toLowerCase().trim();
+  if(!q){ddEl.classList.remove('open');return;}
+  const matches=D.filter(d=>d.n.toLowerCase().includes(q)).slice(0,12);
+  if(!matches.length){
+    ddEl.innerHTML='<div class="di" style="color:var(--text2)">No match — average benchmarks will be used</div>';
+    ddEl.classList.add('open');return;
+  }
+  ddEl.innerHTML=matches.map(d=>'<div class="di" data-n="'+d.n.replace(/"/g,'&quot;')+'">'
+    +'<span>'+d.n+'</span>'
+    +'<span class="dm">Fwd <span class="fc">'+d.fd.toFixed(0)+'</span> · Bck <span class="bc">'+d.bd.toFixed(0)+'</span> · p90 <span class="p90d">'+d.p90d.toFixed(0)+'</span> m/min'
+    +'<span style="width:6px;height:6px;border-radius:50%;background:'+iColor(d.bd)+';display:inline-block;margin-left:4px;vertical-align:middle"></span>'
+    +'</span></div>').join('');
+  ddEl.classList.add('open');
+  ddEl.querySelectorAll('.di[data-n]').forEach(el=>{
+    el.addEventListener('mousedown',e=>{e.preventDefault();srch.value=el.dataset.n;ddEl.classList.remove('open');});
+  });
+});
+
+srch.addEventListener('blur',()=>setTimeout(()=>ddEl.classList.remove('open'),150));
+
+document.getElementById('addBtn').addEventListener('click',()=>{
+  const name=srch.value.trim();
+  const dur=Math.max(1,parseInt(durEl.value)||10);
+  if(!name){srch.focus();return;}
+  const d=lookup(name)||FB;
+  rows.push({name:d===FB?name:d.n,dur,fd:d.fd,fh:d.fh,bd:d.bd,bh:d.bh,p90d:d.p90d,p90h:d.p90h});
+  srch.value='';durEl.value=10;ddEl.classList.remove('open');
+  render();
+});
+
+srch.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();document.getElementById('addBtn').click();}});
+
+document.getElementById('clrBtn').addEventListener('click',()=>{
+  if(!rows.length||confirm('Clear all drills from the session?')){rows=[];render();}
+});
+
+loadDrills();
+</script>
+</body>
+</html>
